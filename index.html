@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CalcPulse — Smart &amp; Scientific Calculator</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">∑</div>
+        <div>
+          <h1 class="brand-title">CalcPulse</h1>
+          <p class="brand-subtitle">Smart · Scientific · Voice · Insights</p>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button id="btn-shortcuts" class="icon-pill" type="button" title="Keyboard shortcuts (?)" aria-label="Show keyboard shortcuts">
+          <span class="pill-icon">⌨</span>
+          <span class="pill-label">Shortcuts</span>
+        </button>
+
+        <button id="btn-theme" class="icon-pill" type="button" title="Toggle dark/light theme (D)" aria-label="Toggle dark and light theme">
+          <span id="theme-icon" class="pill-icon">☀️</span>
+          <span id="theme-label" class="pill-label">Light</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Primary Workspace Grid -->
+    <main class="workspace">
+      <!-- Left: Main Calculator Card -->
+      <section class="calculator-card" aria-label="Calculator">
+        <!-- Mode & Angle Controls -->
+        <div class="calc-toolbar">
+          <div class="mode-tabs" role="tablist" aria-label="Calculator mode">
+            <button id="tab-standard" class="mode-tab active" role="tab" aria-selected="true" data-mode="standard" type="button">
+              Standard
+            </button>
+            <button id="tab-scientific" class="mode-tab" role="tab" aria-selected="false" data-mode="scientific" type="button">
+              Scientific
+            </button>
+          </div>
+
+          <div class="toolbar-right">
+            <button id="btn-angle" class="chip-btn" type="button" title="Toggle Degrees / Radians">
+              DEG
+            </button>
+            <button id="btn-voice" class="voice-btn" type="button" title="Voice input (V)" aria-pressed="false">
+              <span class="mic-dot" aria-hidden="true"></span>
+              <span class="voice-btn-text">Voice</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Voice Status Banner (hidden until active or toggled) -->
+        <div id="voice-panel" class="voice-panel hidden" aria-live="polite">
+          <div class="voice-panel-top">
+            <div class="voice-status-wrap">
+              <span id="voice-wave" class="voice-wave" aria-hidden="true">
+                <span></span><span></span><span></span><span></span>
+              </span>
+              <span id="voice-status-text">Listening… speak a math expression</span>
+            </div>
+            <button id="btn-voice-close" class="mini-close" type="button" aria-label="Close voice panel">✕</button>
+          </div>
+          <div id="voice-transcript" class="voice-transcript">Try: "25 times 4 plus 10" or "square root of 144"</div>
+          <div class="voice-test-row">
+            <input id="voice-manual-input" type="text" class="voice-manual-input" placeholder="Or type spoken math (e.g. sin 30 plus 20 percent of 50)" aria-label="Test spoken math phrase" />
+            <button id="btn-voice-parse" class="chip-btn accent" type="button">Apply</button>
+          </div>
+        </div>
+
+        <!-- Display Screen -->
+        <div class="display-box">
+          <div class="display-meta">
+            <span id="display-mode-badge" class="meta-badge">DEG</span>
+            <span id="display-ans-badge" class="meta-ans">Ans: 0</span>
+          </div>
+
+          <div id="expression-display" class="expression-display" aria-label="Current expression" tabindex="0">0</div>
+
+          <div class="result-row">
+            <div id="live-preview" class="live-preview" aria-live="polite"></div>
+            <button id="btn-copy-result" class="copy-btn" type="button" title="Copy result (Ctrl+C)">
+              <span class="copy-icon">⧉</span>
+              <span id="copy-label">Copy</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Scientific Keypad (Collapsible) -->
+        <div id="scientific-pad" class="scientific-pad hidden" aria-label="Scientific functions">
+          <button class="calc-btn fn" data-action="token" data-value="sin(" type="button" title="Sine (S)">sin</button>
+          <button class="calc-btn fn" data-action="token" data-value="cos(" type="button" title="Cosine (C)">cos</button>
+          <button class="calc-btn fn" data-action="token" data-value="tan(" type="button" title="Tangent (T)">tan</button>
+          <button class="calc-btn fn" data-action="token" data-value="log(" type="button" title="Log base 10 (L)">log</button>
+          <button class="calc-btn fn" data-action="token" data-value="ln(" type="button" title="Natural log">ln</button>
+
+          <button class="calc-btn fn" data-action="square" type="button" title="Square (x²)">x²</button>
+          <button class="calc-btn fn" data-action="token" data-value="√(" type="button" title="Square root (R)">√x</button>
+          <button class="calc-btn fn" data-action="token" data-value="^" type="button" title="Power (^)">xʸ</button>
+          <button class="calc-btn fn" data-action="token" data-value="π" type="button" title="Pi (P)">π</button>
+          <button class="calc-btn fn" data-action="token" data-value="e" type="button" title="Euler's number">e</button>
+
+          <button class="calc-btn fn" data-action="token" data-value="(" type="button">(</button>
+          <button class="calc-btn fn" data-action="token" data-value=")" type="button">)</button>
+          <button class="calc-btn fn" data-action="reciprocal" type="button" title="Reciprocal (1/x)">1/x</button>
+          <button class="calc-btn fn" data-action="abs" type="button" title="Absolute value">|x|</button>
+          <button class="calc-btn fn" data-action="ans" type="button" title="Previous answer">Ans</button>
+        </div>
+
+        <!-- Main Arithmetic Keypad -->
+        <div class="keypad" aria-label="Basic keypad">
+          <button class="calc-btn utility" data-action="all-clear" type="button" title="All Clear (Esc)">AC</button>
+          <button class="calc-btn utility" data-action="backspace" type="button" title="Smart Backspace (Backspace)">⌫</button>
+          <button class="calc-btn utility" data-action="token" data-value="%" type="button" title="Percentage (%)">%</button>
+          <button class="calc-btn operator" data-action="token" data-value="÷" data-key="/" type="button" title="Divide (/)">÷</button>
+
+          <button class="calc-btn digit" data-action="token" data-value="7" type="button">7</button>
+          <button class="calc-btn digit" data-action="token" data-value="8" type="button">8</button>
+          <button class="calc-btn digit" data-action="token" data-value="9" type="button">9</button>
+          <button class="calc-btn operator" data-action="token" data-value="×" data-key="*" type="button" title="Multiply (*)">×</button>
+
+          <button class="calc-btn digit" data-action="token" data-value="4" type="button">4</button>
+          <button class="calc-btn digit" data-action="token" data-value="5" type="button">5</button>
+          <button class="calc-btn digit" data-action="token" data-value="6" type="button">6</button>
+          <button class="calc-btn operator" data-action="token" data-value="-" data-key="-" type="button" title="Subtract (-)">−</button>
+
+          <button class="calc-btn digit" data-action="token" data-value="1" type="button">1</button>
+          <button class="calc-btn digit" data-action="token" data-value="2" type="button">2</button>
+          <button class="calc-btn digit" data-action="token" data-value="3" type="button">3</button>
+          <button class="calc-btn operator" data-action="token" data-value="+" data-key="+" type="button" title="Add (+)">+</button>
+
+          <button class="calc-btn utility" data-action="negate" type="button" title="Toggle sign">±</button>
+          <button class="calc-btn digit" data-action="token" data-value="0" type="button">0</button>
+          <button class="calc-btn digit" data-action="token" data-value="." type="button">.</button>
+          <button class="calc-btn equals" data-action="equals" data-key="Enter" type="button" title="Calculate (Enter or =)">=</button>
+        </div>
+      </section>
+
+      <!-- Right: Utility Side Panel (History, Percentage/Discount, Insights) -->
+      <aside class="side-panel" aria-label="Tools and insights">
+        <nav class="side-tabs" role="tablist" aria-label="Side panel sections">
+          <button class="side-tab active" role="tab" aria-selected="true" data-panel="history" type="button">
+            History <span id="history-count-badge" class="tab-badge">0</span>
+          </button>
+          <button class="side-tab" role="tab" aria-selected="false" data-panel="percentage" type="button">
+            % &amp; Discount
+          </button>
+          <button class="side-tab" role="tab" aria-selected="false" data-panel="insights" type="button">
+            Insights
+          </button>
+        </nav>
+
+        <!-- Panel 1: Calculation History -->
+        <section id="panel-history" class="panel-body active" aria-label="Calculation history">
+          <div class="panel-header">
+            <input id="history-search" class="search-input" type="search" placeholder="Search history…" aria-label="Search calculation history" />
+            <button id="btn-clear-history" class="text-danger-btn" type="button">Clear all</button>
+          </div>
+          <p class="panel-hint">Click any calculation to reuse it in the calculator.</p>
+          <ul id="history-list" class="history-list"></ul>
+        </section>
+
+        <!-- Panel 2: Percentage & Discount Calculator -->
+        <section id="panel-percentage" class="panel-body hidden" aria-label="Percentage and discount calculator">
+          <div class="sub-switch" role="tablist" aria-label="Percentage tool mode">
+            <button class="sub-tab active" data-pct-mode="discount" type="button">Discount</button>
+            <button class="sub-tab" data-pct-mode="of" type="button">X% of Y</button>
+            <button class="sub-tab" data-pct-mode="change" type="button">% Change</button>
+          </div>
+
+          <!-- Discount Mode -->
+          <div id="pct-discount-view" class="pct-view">
+            <div class="field-group">
+              <label for="disc-price">Original Price</label>
+              <input id="disc-price" type="number" step="any" min="0" value="1000" placeholder="e.g. 1000" />
+            </div>
+
+            <div class="field-group">
+              <label for="disc-rate">Discount (%)</label>
+              <input id="disc-rate" type="number" step="any" min="0" max="100" value="20" placeholder="e.g. 20" />
+              <div class="preset-chips">
+                <button class="preset-chip" data-disc="10" type="button">10%</button>
+                <button class="preset-chip" data-disc="15" type="button">15%</button>
+                <button class="preset-chip" data-disc="20" type="button">20%</button>
+                <button class="preset-chip" data-disc="25" type="button">25%</button>
+                <button class="preset-chip" data-disc="50" type="button">50%</button>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="disc-tax">Extra Tax / GST (%) <span class="muted">(optional)</span></label>
+              <input id="disc-tax" type="number" step="any" min="0" value="0" placeholder="e.g. 18" />
+            </div>
+
+            <div class="pct-summary-card">
+              <div class="summary-main">
+                <span>Final Price</span>
+                <strong id="disc-final">800</strong>
+              </div>
+              <div class="summary-row">
+                <span>You Save</span>
+                <span id="disc-saved" class="positive-text">200</span>
+              </div>
+              <div class="summary-row">
+                <span>Tax Added</span>
+                <span id="disc-tax-amt">0</span>
+              </div>
+              <div class="summary-actions">
+                <button id="btn-disc-copy" class="chip-btn" type="button">Copy Final</button>
+                <button id="btn-disc-use" class="chip-btn accent" type="button">Use in Calc</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- X% of Y Mode -->
+          <div id="pct-of-view" class="pct-view hidden">
+            <div class="field-row">
+              <div class="field-group">
+                <label for="pct-of-x">Percentage (%)</label>
+                <input id="pct-of-x" type="number" step="any" value="15" />
+              </div>
+              <div class="field-group">
+                <label for="pct-of-y">Of Value</label>
+                <input id="pct-of-y" type="number" step="any" value="240" />
+              </div>
+            </div>
+
+            <div class="pct-summary-card">
+              <div class="summary-main">
+                <span>Result</span>
+                <strong id="pct-of-result">36</strong>
+              </div>
+              <div class="summary-row">
+                <span>What % is X of Y?</span>
+                <span id="pct-what-pct">6.25%</span>
+              </div>
+              <div class="summary-actions">
+                <button id="btn-pct-of-copy" class="chip-btn" type="button">Copy Result</button>
+                <button id="btn-pct-of-use" class="chip-btn accent" type="button">Use in Calc</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- % Change Mode -->
+          <div id="pct-change-view" class="pct-view hidden">
+            <div class="field-row">
+              <div class="field-group">
+                <label for="pct-from">From Value</label>
+                <input id="pct-from" type="number" step="any" value="200" />
+              </div>
+              <div class="field-group">
+                <label for="pct-to">To Value</label>
+                <input id="pct-to" type="number" step="any" value="250" />
+              </div>
+            </div>
+
+            <div class="pct-summary-card">
+              <div class="summary-main">
+                <span>Percentage Change</span>
+                <strong id="pct-change-result">+25%</strong>
+              </div>
+              <div class="summary-row">
+                <span>Difference</span>
+                <span id="pct-change-diff">+50</span>
+              </div>
+              <div class="summary-actions">
+                <button id="btn-pct-change-copy" class="chip-btn" type="button">Copy %</button>
+                <button id="btn-pct-change-use" class="chip-btn accent" type="button">Use Diff</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Panel 3: Calculation Insights -->
+        <section id="panel-insights" class="panel-body hidden" aria-label="Calculation insights">
+          <div class="insights-grid">
+            <div class="stat-card">
+              <span class="stat-label">Total Calculations</span>
+              <strong id="stat-total" class="stat-value">0</strong>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Today</span>
+              <strong id="stat-today" class="stat-value">0</strong>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Scientific Used</span>
+              <strong id="stat-sci" class="stat-value">0</strong>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Voice / % Tools</span>
+              <strong id="stat-special" class="stat-value">0</strong>
+            </div>
+          </div>
+
+          <div class="insights-section">
+            <div class="insights-section-head">
+              <h3>Usage Breakdown</h3>
+              <span id="stat-top-mode" class="muted-pill">No activity yet</span>
+            </div>
+            <div id="insights-bars" class="insights-bars"></div>
+          </div>
+
+          <div class="insights-section">
+            <div class="insights-section-head">
+              <h3>Recent Activity</h3>
+              <button id="btn-reset-insights" class="text-danger-btn" type="button">Reset Stats</button>
+            </div>
+            <ul id="recent-activity-list" class="activity-list"></ul>
+          </div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Keyboard Shortcuts Modal -->
+  <div id="shortcuts-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="shortcuts-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="shortcuts-title">Keyboard Shortcuts</h2>
+        <button id="btn-close-shortcuts" class="mini-close" type="button" aria-label="Close shortcuts">✕</button>
+      </div>
+      <div class="shortcuts-grid">
+        <div><kbd>0</kbd>–<kbd>9</kbd>, <kbd>.</kbd></div><span>Enter numbers &amp; decimal</span>
+        <div><kbd>+</kbd> <kbd>-</kbd> <kbd>*</kbd> <kbd>/</kbd> <kbd>^</kbd></div><span>Basic &amp; power operators</span>
+        <div><kbd>(</kbd> <kbd>)</kbd> <kbd>%</kbd></div><span>Parentheses &amp; percentage</span>
+        <div><kbd>Enter</kbd> or <kbd>=</kbd></div><span>Evaluate expression</span>
+        <div><kbd>Backspace</kbd></div><span>Smart delete (removes whole functions)</span>
+        <div><kbd>Esc</kbd> or <kbd>Delete</kbd></div><span>All Clear (AC)</span>
+        <div><kbd>S</kbd> <kbd>C</kbd> <kbd>T</kbd> <kbd>L</kbd> <kbd>R</kbd></div><span>sin, cos, tan, log, √</span>
+        <div><kbd>V</kbd></div><span>Toggle Voice Input</span>
+        <div><kbd>D</kbd></div><span>Switch Dark / Light theme</span>
+        <div><kbd>Ctrl</kbd>+<kbd>C</kbd></div><span>Copy current result</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="calculator-engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
+
